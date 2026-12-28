@@ -12,10 +12,19 @@ login_manager = LoginManager()
 login_manager.login_view = "auth.login"
 login_manager.login_message_category = "warning"
 
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    # Use /tmp on serverless environments (like Vercel) if default upload path isn't writable
+    upload_folder = app.config["UPLOAD_FOLDER"]
+    try:
+        os.makedirs(upload_folder, exist_ok=True)
+    except OSError:
+        upload_folder = "/tmp/uploads"
+        app.config["UPLOAD_FOLDER"] = upload_folder
+        os.makedirs(upload_folder, exist_ok=True)
 
     db.init_app(app)
     mail.init_app(app)
@@ -63,14 +72,24 @@ def create_app():
         return redirect(url_for("auth.login"))
 
     with app.app_context():
-        db.create_all()
-        seed_defaults()
+        try:
+            db.create_all()
+            seed_defaults()
+        except Exception as exc:
+            app.logger.warning(f"Database init skipped/failed at startup: {exc}")
 
     return app
 
+
 def seed_defaults():
     if not Department.query.first():
-        for name in ["Engineering", "Civil & Infrastructure", "Human Resources", "Finance & Accounts", "Operations"]:
+        for name in [
+            "Engineering",
+            "Civil & Infrastructure",
+            "Human Resources",
+            "Finance & Accounts",
+            "Operations",
+        ]:
             db.session.add(Department(name=name, description=f"{name} Department"))
         db.session.commit()
 
@@ -89,15 +108,25 @@ def seed_defaults():
         admin.set_password("Admin@123")
         db.session.add(admin)
         db.session.flush()
-        db.session.add(Employee(
-            user_id=admin.id,
-            department_id=dept.id if dept else None,
-            designation="Managing Director",
-            basic_salary=120000.0,
-        ))
-        db.session.add(ActivityLog(user_id=admin.id, action="Initialized JANAKINFRA system & default Head Admin"))
+        db.session.add(
+            Employee(
+                user_id=admin.id,
+                department_id=dept.id if dept else None,
+                designation="Managing Director",
+                basic_salary=120000.0,
+            )
+        )
+        db.session.add(
+            ActivityLog(
+                user_id=admin.id,
+                action="Initialized JANAKINFRA system & default Head Admin",
+            )
+        )
         db.session.commit()
 
+
+# Top-level Flask application instance required by Vercel & WSGI servers
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
     app.run(debug=True)
