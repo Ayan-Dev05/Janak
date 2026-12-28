@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Attendance Management{% endblock %}
+{% block content %}
+<div class="mb-3 d-flex gap-2">
+  <form method="POST" action="{{ url_for('attendance.check_in') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success">Check In</button></form>
+  <form method="POST" action="{{ url_for('attendance.check_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger">Check Out</button></form>
+</div>
+<div class="card stat-card p-3">
+  <table class="table"><thead><tr><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr></thead>
+  <tbody>{% for r in records %}<tr><td>{{ r.user.full_name }}</td><td>{{ r.date }}</td><td>{{ r.check_in or '-' }}</td><td>{{ r.check_out or '-' }}</td><td><span class="badge bg-success">{{ r.status }}</span></td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

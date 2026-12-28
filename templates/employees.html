@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}Employee Management{% endblock %}
+{% block content %}
+<div class="card stat-card p-3 mb-4">
+  <h6 class="fw-bold mb-3">Add New Employee / Manager</h6>
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><input name="employee_id" class="form-control" placeholder="Emp ID (JI-101)" required></div>
+    <div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full Name" required></div>
+    <div class="col-md-3"><input name="username" class="form-control" placeholder="Username" required></div>
+    <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+    <div class="col-md-3"><select name="department_id" class="form-select">{% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><input name="designation" class="form-control" placeholder="Designation"></div>
+    <div class="col-md-2"><input type="number" name="basic_salary" class="form-control" placeholder="Basic Salary"></div>
+    <div class="col-md-2"><select name="role" class="form-select"><option value="employee">Employee</option><option value="manager">Manager</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+</div>
+<div class="card stat-card p-3">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.employee_id }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td>
+        <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+        <td><a href="{{ url_for('employee.id_card', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">ID Card</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

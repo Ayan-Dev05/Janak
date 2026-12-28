@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div class="auth-bg p-3">
+  <div class="card shadow-lg border-0 p-4" style="max-width:600px; width:100%; border-radius:16px;">
+    <h4 class="fw-bold text-center mb-3">Create {{ COMPANY_NAME }} Account</h4>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Full Name</label><input name="full_name" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Username</label><input name="username" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Department</label>
+          <select name="department_id" class="form-select">
+            {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Designation</label><input name="designation" class="form-control" value="Engineer"></div>
+        <div class="col-md-6"><label class="form-label">Role</label>
+          <select name="role" class="form-select">
+            <option value="employee">Employee</option>
+            <option value="manager">Manager (Approval Required)</option>
+          </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Employee ID (Optional)</label><input name="employee_id" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Confirm Password</label><input type="password" name="confirm_password" class="form-control" required></div>
+      </div>
+      <button class="btn btn-primary w-100 mt-4">Submit Registration</button>
+    </form>
+    <div class="text-center mt-3 small"><a href="{{ url_for('auth.login') }}">Back to Login</a></div>
+  </div>
+</div>
+{% endblock %}

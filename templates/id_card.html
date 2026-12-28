@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Employee ID Card{% endblock %}
+{% block content %}
+<div class="card shadow border-0 mx-auto text-center p-4" style="max-width:340px; border-top:8px solid #0a2540;">
+  <img src="{{ COMPANY_LOGO_URL }}" class="mx-auto mb-2" style="max-height:38px;">
+  <h5 class="fw-bold text-primary">{{ COMPANY_NAME }}</h5>
+  <p class="mb-1 fw-bold">{{ user.full_name }}</p>
+  <p class="text-muted small mb-2">{{ user.employee_id }} | {{ user.role.replace('_',' ')|title }}</p>
+  <img src="data:image/png;base64,{{ qr_b64 }}" alt="QR Code" class="mx-auto mb-3" style="width:130px;">
+  <button onclick="window.print()" class="btn btn-primary btn-sm">Print / Save PDF</button>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-3"><div class="card stat-card p-3"><small>Total Users</small><h4>{{ employees_count }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small>Attendance Logs</small><h4>{{ attendance_count }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small>Leave Requests</small><h4>{{ leave_count }}</h4></div></div>
+  <div class="col-md-3"><div class="card stat-card p-3"><small>Payroll Records</small><h4>{{ payroll_count }}</h4></div></div>
+</div>
+<button onclick="window.print()" class="btn btn-outline-primary mt-3">Print Report</button>
+{% endblock %}

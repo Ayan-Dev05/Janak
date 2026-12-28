@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block page_title %}Notices & Announcements{% endblock %}
+{% block content %}
+{% if current_user.is_admin_or_manager %}
+<div class="card stat-card p-3 mb-3">
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="title" class="form-control mb-2" placeholder="Notice Title" required>
+    <textarea name="content" class="form-control mb-2" placeholder="Announcement details..." required></textarea>
+    <button class="btn btn-primary">Publish Notice</button>
+  </form>
+</div>
+{% endif %}
+{% for n in notices %}
+<div class="card stat-card p-3 mb-2">
+  <h6 class="fw-bold mb-1">{{ n.title }}</h6>
+  <p class="mb-0 text-muted">{{ n.content }}</p>
+</div>
+{% endfor %}
+{% endblock %}

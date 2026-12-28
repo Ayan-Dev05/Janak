@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block page_title %}Payroll & Salary Management{% endblock %}
+{% block content %}
+{% if current_user.role == 'head_admin' %}
+<div class="card stat-card p-3 mb-3">
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><select name="user_id" class="form-select">{% for u in users %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input name="month_year" class="form-control" placeholder="Dec 2026" required></div>
+    <div class="col-md-2"><input type="number" name="basic_salary" class="form-control" placeholder="Basic" required></div>
+    <div class="col-md-1"><input type="number" name="hra" class="form-control" placeholder="HRA"></div>
+    <div class="col-md-1"><input type="number" name="bonus" class="form-control" placeholder="Bonus"></div>
+    <div class="col-md-1"><input type="number" name="pf_deduction" class="form-control" placeholder="PF"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Generate</button></div>
+  </form>
+</div>
+{% endif %}
+<div class="card stat-card p-3">
+  <table class="table"><thead><tr><th>Employee</th><th>Month</th><th>Gross</th><th>Net Salary</th><th>Status</th></tr></thead>
+  <tbody>{% for p in payrolls %}<tr><td>{{ p.user.full_name }}</td><td>{{ p.month_year }}</td><td>₹{{ "%.2f"|format(p.gross_salary) }}</td><td class="fw-bold">₹{{ "%.2f"|format(p.net_salary) }}</td><td><span class="badge bg-success">{{ p.status }}</span></td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}
