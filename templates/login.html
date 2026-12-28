@@ -1,39 +1,39 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
 {% block auth_content %}
-<div class="auth-bg p-3">
-  <div class="card shadow-lg border-0 p-4" style="max-width:420px; width:100%; border-radius:16px;">
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg,#0f172a,#1e3a8a);">
+  <div class="card card-modern p-4" style="max-width:420px;width:100%;">
     <div class="text-center mb-4">
-      <img src="{{ COMPANY_LOGO_URL }}" alt="{{ COMPANY_NAME }}" class="mb-2" style="max-height:46px;">
-      <h5 class="fw-bold mb-0">Office Management System</h5>
-      <small class="text-muted">Sign in to continue</small>
-    </div>
+  <img src="https://media.licdn.com/dms/image/v2/D4D3DAQFwAGO1gM7DLA/image-scale_191_1128/B4DZ2bF1cRJIAc-/0/1776423492185/janak_infra_cover?e=2147483647&v=beta&t=wv73YHA4234ExIA1BpryTV42dTrLtxx39dMFYOSlupw" alt="JANAKINFRA Logo" class="mb-2" style="height:64px; width:auto; object-fit:contain;">
+  <h3 class="fw-bold">JANAKINFRA</h3>
+  <p class="text-muted small">Office Management System</p>
+</div>
+
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, msg in messages %}
-        <div class="alert alert-{{ category }} py-2">{{ msg }}</div>
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-2">{{ msg }}</div>
       {% endfor %}
     {% endwith %}
     <form method="POST">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="mb-3">
-        <label class="form-label">Email or Username</label>
+        <label class="form-label">Username or Email</label>
         <input type="text" name="identifier" class="form-control" required>
       </div>
       <div class="mb-3">
         <label class="form-label">Password</label>
         <div class="input-group">
-          <input type="password" id="loginPwd" name="password" class="form-control" required>
-          <button type="button" class="btn btn-outline-secondary toggle-password" data-target="loginPwd"><i class="fa fa-eye"></i></button>
+          <input type="password" name="password" id="loginPassword" class="form-control" required>
+          <button type="button" class="btn btn-outline-secondary toggle-password" data-target="loginPassword"><i class="fa fa-eye"></i></button>
         </div>
       </div>
       <div class="d-flex justify-content-between mb-3">
-        <div class="form-check"><input class="form-check-input" type="checkbox" name="remember" id="rem"><label class="form-check-label" for="rem">Remember Me</label></div>
-        <a href="{{ url_for('auth.forgot_password') }}" class="small">Forgot Password?</a>
+        <label class="form-check-label small"><input type="checkbox" name="remember" class="form-check-input"> Remember me</label>
+        <a href="{{ url_for('forgot_password') }}" class="small">Forgot password?</a>
       </div>
-      <button class="btn btn-primary w-100 fw-semibold">Login</button>
+      <button type="submit" class="btn btn-primary w-100">Sign In</button>
     </form>
-    <div class="text-center mt-3 small">
-      Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a>
-    </div>
+    <p class="text-center small mt-3 mb-0">New employee? <a href="{{ url_for('register') }}">Create account</a></p>
   </div>
 </div>
 {% endblock %}

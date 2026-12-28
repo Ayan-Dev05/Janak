@@ -1,21 +1,39 @@
-{% extends "base.html" %}
-{% block page_title %}Task Management{% endblock %}
+{% extends 'base.html' %}
+{% block page_title %}Tasks{% endblock %}
 {% block content %}
-{% if current_user.is_admin_or_manager %}
-<div class="card stat-card p-3 mb-3">
+{% if current_user.is_management %}
+<div class="card-modern p-3 mb-4">
   <form method="POST" class="row g-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="col-md-3"><input name="title" class="form-control" placeholder="Task Title" required></div>
-    <div class="col-md-3"><select name="assigned_to" class="form-select">{% for u in users %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><input name="title" class="form-control" placeholder="Task title" required></div>
+    <div class="col-md-3"><select name="assigned_to" class="form-select">{% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}</select></div>
     <div class="col-md-2"><select name="priority" class="form-select"><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></div>
-    <div class="col-md-2"><input type="date" name="deadline" class="form-control"></div>
-    <div class="col-md-2"><button class="btn btn-primary w-100">Assign</button></div>
+    <div class="col-md-3"><input type="date" name="deadline" class="form-control"></div>
+    <div class="col-12"><button class="btn btn-primary btn-sm">Assign Task</button></div>
   </form>
 </div>
 {% endif %}
-<div class="card stat-card p-3">
-  <table class="table"><thead><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead>
-  <tbody>{% for t in tasks %}<tr><td>{{ t.title }}</td><td>{{ t.assignee.full_name }}</td><td>{{ t.priority }}</td><td>{{ t.status }} ({{ t.progress }}%)</td>
-  <td><form method="POST" action="{{ url_for('tasks.update', task_id=t.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="number" name="progress" min="0" max="100" value="{{ t.progress }}" class="form-control form-control-sm" style="width:70px;"><button class="btn btn-sm btn-primary">Save</button></form></td></tr>{% endfor %}</tbody></table>
+<div class="card-modern p-3 table-responsive">
+  <table class="table">
+    <thead><tr><th>Title</th><th>Assignee</th><th>Priority</th><th>Deadline</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.title }}</td><td>{{ t.assignee.full_name }}</td><td>{{ t.priority }}</td><td>{{ t.deadline or '-' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('update_task_status', task_id=t.id) }}" class="d-flex gap-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+              {% for s in ['Pending', 'In Progress', 'Completed'] %}
+                <option {% if t.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}
+

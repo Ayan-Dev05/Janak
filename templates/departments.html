@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block page_title %}Departments{% endblock %}
+{% block content %}
+<div class="card-modern p-3 mb-4">
+  <form method="POST" class="row g-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-4"><input name="name" class="form-control" placeholder="Department Name" required></div>
+    <div class="col-md-4"><input name="description" class="form-control" placeholder="Description"></div>
+    <div class="col-md-2"><select name="manager_id" class="form-select"><option value="">Manager</option>{% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+</div>
+<div class="row g-3">
+  {% for d in departments %}
+  <div class="col-md-4"><div class="card-modern p-3"><h5>{{ d.name }}</h5><p class="small text-muted">{{ d.description }}</p><span class="badge bg-secondary">{{ d.employees|length }} employees</span></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

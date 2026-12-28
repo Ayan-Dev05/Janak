@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Head Manager Dashboard{% endblock %}
+{% block page_title %}Head Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Total Employees</small>
+      <h3 class="m-0 fw-bold">{{ stats.total_employees | default(0) }}</h3>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Total Managers</small>
+      <h3 class="m-0 fw-bold">{{ stats.total_managers | default(0) }}</h3>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Present Today</small>
+      <h3 class="m-0 fw-bold text-success">{{ stats.present_today | default(0) }}</h3>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Absent Today</small>
+      <h3 class="m-0 fw-bold text-danger">{{ stats.absent_today | default(0) }}</h3>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Pending Leaves</small>
+      <h3 class="m-0 fw-bold text-warning">{{ stats.pending_leaves | default(0) }}</h3>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-modern p-3">
+      <small class="text-muted d-block">Departments</small>
+      <h3 class="m-0 fw-bold">{{ stats.total_departments | default(0) }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card-modern p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold m-0">Daily Attendance &amp; Leave Overview</h6>
+        <span class="badge bg-light text-dark border">Monthly Payroll: ₹{{ payroll_total | default(0) }}</span>
+      </div>
+      <canvas
+        id="attChart"
+        height="130"
+        data-present="{{ stats.present_today | default(0) | tojson }}"
+        data-absent="{{ stats.absent_today | default(0) | tojson }}"
+        data-pending="{{ stats.pending_leaves | default(0) | tojson }}">
+      </canvas>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-modern p-3 h-100">
+      <h6 class="fw-bold mb-3">Pending Management Approvals</h6>
+      {% for u in pending_approvals %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <div class="fw-semibold">{{ u.username }}</div>
+            <small class="text-muted text-uppercase">{{ u.role.replace('_', ' ') }}</small>
+          </div>
+          <form method="POST" action="{{ url_for('approve_user', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="text-muted small m-0">No pending account approvals.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card-modern p-3 h-100">
+      <h6 class="fw-bold mb-3">Recent Activity</h6>
+      <ul class="list-group list-group-flush">
+        {% for act in recent_activities %}
+          <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-start">
+            <span class="small">{{ act.action }}</span>
+            <small class="text-muted ms-2 text-nowrap">{{ act.created_at.strftime('%d %b, %H:%M') if act.created_at else '' }}</small>
+          </li>
+        {% else %}
+          <li class="list-group-item bg-transparent px-0 text-muted small">No recent activity logged yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold m-0">Latest Company Notices</h6>
+        <a href="{{ url_for('notices') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      {% for n in notices %}
+        <div class="mb-2 pb-2 border-bottom">
+          <div class="fw-semibold">
+            {{ n.title }}
+            {% if n.is_important %}<span class="badge bg-danger ms-1">Important</span>{% endif %}
+          </div>
+          <p class="small text-muted mb-0">{{ n.content }}</p>
+        </div>
+      {% else %}
+        <p class="text-muted small m-0">No notices published yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

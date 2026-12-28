@@ -1,12 +1,18 @@
-{% extends "base.html" %}
-{% block page_title %}Attendance Management{% endblock %}
+{% extends 'base.html' %}
+{% block page_title %}Attendance{% endblock %}
 {% block content %}
-<div class="mb-3 d-flex gap-2">
-  <form method="POST" action="{{ url_for('attendance.check_in') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success">Check In</button></form>
-  <form method="POST" action="{{ url_for('attendance.check_out') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger">Check Out</button></form>
+<div class="d-flex gap-2 mb-3">
+  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="checkin"><button class="btn btn-success"><i class="fa fa-sign-in-alt"></i> Check In</button></form>
+  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="checkout"><button class="btn btn-warning"><i class="fa fa-sign-out-alt"></i> Check Out</button></form>
 </div>
-<div class="card stat-card p-3">
-  <table class="table"><thead><tr><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr></thead>
-  <tbody>{% for r in records %}<tr><td>{{ r.user.full_name }}</td><td>{{ r.date }}</td><td>{{ r.check_in or '-' }}</td><td>{{ r.check_out or '-' }}</td><td><span class="badge bg-success">{{ r.status }}</span></td></tr>{% endfor %}</tbody></table>
+<div class="card-modern p-3 table-responsive">
+  <table class="table">
+    <thead><tr><th>Date</th><th>Employee</th><th>Check In</th><th>Check Out</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr><td>{{ r.date }}</td><td>{{ r.employee.full_name }}</td><td>{{ r.check_in or '-' }}</td><td>{{ r.check_out or '-' }}</td><td>{{ r.status }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}

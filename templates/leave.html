@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Leave Management{% endblock %}
+{% block page_title %}Leave Management{% endblock %}
+
+{% block content %}
+<div class="card-modern p-3 p-md-4 mb-4">
+  <h6 class="fw-bold mb-3">Apply for Leave</h6>
+  <form method="POST" action="{{ url_for('leave') }}" class="row g-2 g-md-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-12 col-sm-6 col-md-3">
+      <label class="form-label small text-muted mb-1">Leave Type</label>
+      <select name="leave_type" class="form-select" required>
+        <option value="Casual">Casual</option>
+        <option value="Sick">Sick</option>
+        <option value="Earned">Earned</option>
+        <option value="Unpaid">Unpaid</option>
+      </select>
+    </div>
+    <div class="col-6 col-sm-6 col-md-3">
+      <label class="form-label small text-muted mb-1">Start Date</label>
+      <input type="date" name="start_date" class="form-control" required>
+    </div>
+    <div class="col-6 col-sm-6 col-md-3">
+      <label class="form-label small text-muted mb-1">End Date</label>
+      <input type="date" name="end_date" class="form-control" required>
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+      <label class="form-label small text-muted mb-1">Reason</label>
+      <input type="text" name="reason" class="form-control" placeholder="Reason for leave" required>
+    </div>
+    <div class="col-12 mt-2">
+      <button type="submit" class="btn btn-primary btn-sm px-3">Submit Application</button>
+    </div>
+  </form>
+</div>
+
+<div class="card-modern p-3 p-md-4 table-responsive">
+  <h6 class="fw-bold mb-3">Leave Requests &amp; History</h6>
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Type</th>
+        <th>Dates</th>
+        <th>Days</th>
+        <th>Reason</th>
+        <th>Status</th>
+        {% if current_user.is_management %}
+        <th>Action</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in leaves %}
+      <tr>
+        <td class="fw-medium">{{ l.employee.full_name if l.employee else '-' }}</td>
+        <td>{{ l.leave_type }}</td>
+        <td class="text-nowrap">{{ l.start_date }} to {{ l.end_date }}</td>
+        <td>{{ l.days }}</td>
+        <td>{{ l.reason }}</td>
+        <td>
+          {% if l.status == 'Approved' %}
+            <span class="badge bg-success">Approved</span>
+          {% elif l.status == 'Rejected' %}
+            <span class="badge bg-danger">Rejected</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </td>
+        {% if current_user.is_management %}
+        <td>
+          {% if l.status == 'Pending' %}
+          <div class="d-flex gap-1">
+            <form method="POST" action="{{ url_for('leave_action', leave_id=l.id, status='Approved') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('leave_action', leave_id=l.id, status='Rejected') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="text-muted small">Reviewed</span>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="{% if current_user.is_management %}7{% else %}6{% endif %}" class="text-center text-muted py-3">
+          No leave records found.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

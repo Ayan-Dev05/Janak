@@ -1,20 +1,34 @@
-{% extends "base.html" %}
-{% block page_title %}Notices & Announcements{% endblock %}
+{% extends 'base.html' %}
+{% block page_title %}Notice Board{% endblock %}
 {% block content %}
-{% if current_user.is_admin_or_manager %}
-<div class="card stat-card p-3 mb-3">
+{% if current_user.is_management %}
+<div class="card-modern p-3 mb-4">
   <form method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input name="title" class="form-control mb-2" placeholder="Notice Title" required>
-    <textarea name="content" class="form-control mb-2" placeholder="Announcement details..." required></textarea>
-    <button class="btn btn-primary">Publish Notice</button>
+    <textarea name="content" class="form-control mb-2" placeholder="Announcement..." required></textarea>
+    <div class="d-flex justify-content-between">
+      <label><input type="checkbox" name="is_important"> Mark as important</label>
+      <button class="btn btn-primary btn-sm">Publish</button>
+    </div>
   </form>
 </div>
 {% endif %}
 {% for n in notices %}
-<div class="card stat-card p-3 mb-2">
-  <h6 class="fw-bold mb-1">{{ n.title }}</h6>
-  <p class="mb-0 text-muted">{{ n.content }}</p>
+<div class="card-modern p-3 mb-3">
+  <div class="d-flex justify-content-between">
+    <h5>{{ n.title }} {% if n.is_important %}<span class="badge bg-danger">Important</span>{% endif %}</h5>
+    <small class="text-muted">{{ n.created_at.strftime('%Y-%m-%d') }}</small>
+  </div>
+  <p class="mb-2">{{ n.content }}</p>
+  {% if n.id in accepted_ids %}
+    <span class="badge bg-success"><i class="fa fa-check"></i> Acknowledged</span>
+  {% else %}
+    <form method="POST" action="{{ url_for('accept_notice', notice_id=n.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-success">Acknowledge Notice</button>
+    </form>
+  {% endif %}
 </div>
 {% endfor %}
 {% endblock %}
